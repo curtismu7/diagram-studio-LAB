@@ -1863,4 +1863,445 @@ export const RATE_LIMIT_BUCKET_FLOW = {
 
 export const MODEL_GATEWAY_DIAGRAMS = [MODEL_FALLBACK_FLOW, SEMANTIC_CACHE_FLOW, MODEL_ARMOR_INSPECTOR_FLOW, BEDROCK_ASSUMED_ROLE_FLOW, RATE_LIMIT_BUCKET_FLOW];
 
-export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, ...MODEL_GATEWAY_DIAGRAMS];
+// personal-agents-LAB (2026-11-30): endpoint discovery, audit first, enforcement by rollout group. The lab loads this by id; its copy is byte-identical (diagrams.sha256 there).
+export const PERSONAL_AGENTS_FLOW = {
+  "schema": "diagram-studio/1",
+  "id": "personal-agents",
+  "title": "Personal Agents: discover on the endpoint, audit first, enforce by group",
+  "lede": "A device manager pushes an agent and a one-time link; the agent registers at startup and receives its group's policy, which begins in audit mode. Six sensors report what AI is running, the security team reads what would happen, and one group at a time is opted in to enforcement on the surfaces the deck names. The fleet, the apps and the verdict logic are the lab's own model: UNVERIFIED on our tenant.",
+  "groups": {
+    "mgmt": {
+      "label": "Device management",
+      "color": "blue"
+    },
+    "endpoint": {
+      "label": "On the endpoint",
+      "color": "green"
+    },
+    "platform": {
+      "label": "Policy and findings",
+      "color": "dark"
+    },
+    "people": {
+      "label": "Security team",
+      "color": "grey"
+    },
+    "surface": {
+      "label": "Enforcement surfaces",
+      "color": "amber"
+    }
+  },
+  "nodes": [
+    {
+      "id": "mdm",
+      "group": "mgmt",
+      "label": "Jamf or Intune",
+      "sub": [
+        "Pushes the agent package",
+        "and a one-time onboarding link"
+      ],
+      "x": 0,
+      "y": 60
+    },
+    {
+      "id": "agent",
+      "group": "endpoint",
+      "label": "Endpoint Controller",
+      "sub": [
+        "On a workstation, with the browser plugin",
+        "Registers at startup"
+      ],
+      "x": 380,
+      "y": 60
+    },
+    {
+      "id": "ctrl",
+      "group": "platform",
+      "label": "Policy and findings service",
+      "sub": [
+        "Holds each group's mode and rules",
+        "Starts every group in audit"
+      ],
+      "x": 760,
+      "y": 60
+    },
+    {
+      "id": "team",
+      "group": "people",
+      "label": "Security team",
+      "sub": [
+        "Reads what would happen",
+        "Opts a group in to enforce"
+      ],
+      "x": 1140,
+      "y": 60
+    },
+    {
+      "id": "node",
+      "group": "endpoint",
+      "label": "Node Sensor",
+      "sub": [
+        "One per cluster node",
+        "Attributes a process to its pod"
+      ],
+      "x": 1140,
+      "y": 320
+    },
+    {
+      "id": "sensors",
+      "group": "endpoint",
+      "label": "Six discovery sensors",
+      "sub": [
+        "Network, local runtime, inventory",
+        "MCP servers, browser, Kubernetes",
+        "Plus skills, plugins, instruction files, hooks"
+      ],
+      "x": 380,
+      "y": 320
+    },
+    {
+      "id": "surfaces",
+      "group": "surface",
+      "label": "Enforcement surfaces",
+      "sub": [
+        "Windows: process creation and network",
+        "macOS: network extension",
+        "Browsers, and named Kubernetes namespaces"
+      ],
+      "x": 760,
+      "y": 320
+    }
+  ],
+  "edges": [
+    {
+      "source": "mdm",
+      "target": "agent",
+      "label": "1 one-time link and agent package"
+    },
+    {
+      "source": "agent",
+      "target": "ctrl",
+      "label": "2 registers at startup with the link"
+    },
+    {
+      "source": "ctrl",
+      "target": "agent",
+      "label": "3 policy: mode and actions, audit first"
+    },
+    {
+      "source": "agent",
+      "target": "sensors",
+      "label": "4 sensors look at the endpoint"
+    },
+    {
+      "source": "sensors",
+      "target": "ctrl",
+      "label": "5 findings and flagged artifacts"
+    },
+    {
+      "source": "ctrl",
+      "target": "team",
+      "label": "6 audit view: what would be warned or blocked"
+    },
+    {
+      "source": "team",
+      "target": "ctrl",
+      "label": "7 opts one group in to enforce"
+    },
+    {
+      "source": "ctrl",
+      "target": "surfaces",
+      "label": "8 deny acts on a surface"
+    },
+    {
+      "source": "node",
+      "target": "ctrl",
+      "label": "9 cluster: the node sensor registers and reports"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Zero-touch onboarding",
+      "what": "The device manager pushes the agent and a one-time link to the laptop. Nobody installs anything by hand.",
+      "why": "Jamf or Intune supplies the link and the agent registers at startup (the deck). The link lifetime and the single use are the lab's own model.",
+      "edges": [
+        0,
+        1
+      ]
+    },
+    {
+      "title": "The policy arrives in audit mode",
+      "what": "The service answers with the group's mode and per-app actions. Every group starts in audit: policy is evaluated and recorded, nothing is blocked.",
+      "why": "The deck says enforcement is opt-in and begins in audit mode.",
+      "edges": [
+        2
+      ]
+    },
+    {
+      "title": "Six sensors look",
+      "what": "The sensors report what AI is running: traffic, a local runtime, installed apps, MCP servers, browser use. Artifact scanning adds skills, plugins, instruction files and hooks.",
+      "why": "The lab's findings and artifacts are invented. Discovery keeps running in every mode (lab model).",
+      "edges": [
+        3,
+        4
+      ]
+    },
+    {
+      "title": "Read the audit",
+      "what": "The security team sees, per finding, what policy would do: would warn, would block, or not enforceable with the reason.",
+      "why": "The verdict logic is the lab's own model, UNVERIFIED.",
+      "edges": [
+        5
+      ]
+    },
+    {
+      "title": "Opt one group in",
+      "what": "Enforcement is a deliberate, scoped choice: one group at a time, after an audit run. The other groups stay in audit.",
+      "why": "The opt-in is in the deck; the audit-first gate is the lab's own rule.",
+      "edges": [
+        6
+      ]
+    },
+    {
+      "title": "Deny acts on a surface",
+      "what": "In an enforcing group a deny rule blocks through the surface that can act: Windows process creation or network, the macOS network extension, the browser plugin, a named Kubernetes namespace.",
+      "why": "The surfaces are the deck's. What the lab cannot enforce says so rather than staying silent.",
+      "edges": [
+        7
+      ]
+    },
+    {
+      "title": "The cluster joins the same way",
+      "what": "A node sensor registers and reports the process and its pod. Enforcement terminates a process only in a namespace that is explicitly named.",
+      "why": "The node sensor is the first self-hosted component the deck enrolls.",
+      "edges": [
+        8
+      ]
+    }
+  ]
+};
+
+// q4-targets-LAB (2026-11-30): the seven Q4 2026 targets beside one gateway decision. Previews, not shipped; every step says so.
+export const Q4_TARGETS_FLOW = {
+  "schema": "diagram-studio/1",
+  "id": "q4-targets",
+  "title": "Seven Q4 2026 targets beside one gateway decision (previews, not shipped)",
+  "lede": "The 2026-11-23 deck lists seven items as coming in Q4 2026 and calls them targets, not commitments. This is where each would sit beside a gateway decision. Every box on the right is a target, not shipped; every name and rule behind it in this lab is invented. UNVERIFIED: nothing here ran against a product.",
+  "groups": {
+    "caller": {
+      "label": "Caller",
+      "color": "dark"
+    },
+    "gw": {
+      "label": "Gateway (lab preview)",
+      "color": "red"
+    },
+    "target": {
+      "label": "Q4 2026 target (not shipped)",
+      "color": "blue"
+    }
+  },
+  "nodes": [
+    {
+      "id": "agent",
+      "group": "caller",
+      "label": "An agent or client",
+      "sub": [
+        "Sends a request to the gateway",
+        "Lab: invented caller"
+      ],
+      "x": 0,
+      "y": 330
+    },
+    {
+      "id": "gw",
+      "group": "gw",
+      "label": "Gateway decision",
+      "sub": [
+        "Where the seven targets would plug in",
+        "Lab preview: not a product"
+      ],
+      "x": 520,
+      "y": 330
+    },
+    {
+      "id": "peer",
+      "group": "target",
+      "label": "Peer agent (AgentCard)",
+      "sub": [
+        "Target 1: a time-bound grant to one capability",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 0
+    },
+    {
+      "id": "vault",
+      "group": "target",
+      "label": "Customer's own vault",
+      "sub": [
+        "Target 2: credential fetched at request time",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 120
+    },
+    {
+      "id": "opa",
+      "group": "target",
+      "label": "Alternate policy engine",
+      "sub": [
+        "Target 3: Open Policy Agent beside native policy",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 240
+    },
+    {
+      "id": "cloud",
+      "group": "target",
+      "label": "Cloud agent platforms",
+      "sub": [
+        "Target 4: per-instance inventory, more control depth",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 360
+    },
+    {
+      "id": "edr",
+      "group": "target",
+      "label": "EDR and endpoint tools",
+      "sub": [
+        "Target 5: device and process context",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 480
+    },
+    {
+      "id": "gql",
+      "group": "target",
+      "label": "GraphQL service",
+      "sub": [
+        "Target 6: authorize the operation, not the endpoint",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 600
+    },
+    {
+      "id": "media",
+      "group": "target",
+      "label": "Voice and image reader",
+      "sub": [
+        "Target 7: inspect transcribed speech and image text",
+        "Target, not shipped"
+      ],
+      "x": 1060,
+      "y": 720
+    }
+  ],
+  "edges": [
+    {
+      "source": "agent",
+      "target": "gw",
+      "label": "1 request"
+    },
+    {
+      "source": "gw",
+      "target": "peer",
+      "label": "2 grant for one capability, with an end time"
+    },
+    {
+      "source": "gw",
+      "target": "vault",
+      "label": "3 fetch the credential now"
+    },
+    {
+      "source": "gw",
+      "target": "opa",
+      "label": "4 ask the second engine"
+    },
+    {
+      "source": "gw",
+      "target": "cloud",
+      "label": "5 look up the instance"
+    },
+    {
+      "source": "gw",
+      "target": "edr",
+      "label": "6 read device and process context"
+    },
+    {
+      "source": "gw",
+      "target": "gql",
+      "label": "7 read the operation inside the request"
+    },
+    {
+      "source": "gw",
+      "target": "media",
+      "label": "8 inspect the extracted text"
+    }
+  ],
+  "steps": [
+    {
+      "title": "A request arrives",
+      "what": "Every target is shown as something that would sit beside this one gateway decision. Nothing here is shipped: the deck calls these seven items targets, not commitments.",
+      "edges": [
+        0
+      ]
+    },
+    {
+      "title": "Target 1: AgentCard JIT brokering",
+      "what": "The gateway would hand the agent a time-bound grant to one capability of a peer. When the end time passes, the same call is refused. The lengths and codes are the lab's own.",
+      "edges": [
+        1
+      ]
+    },
+    {
+      "title": "Target 2: credentials from your own vault",
+      "what": "The gateway would ask the customer's vault for the backend or provider credential when the request arrives, use it once and keep nothing. The stand-in vault and the fingerprint are the lab's own.",
+      "edges": [
+        2
+      ]
+    },
+    {
+      "title": "Target 3: Open Policy Agent",
+      "what": "A second policy engine would decide beside native policy. The lab states one combining rule, a deny from either wins; that rule is the lab's own, UNVERIFIED.",
+      "edges": [
+        3
+      ]
+    },
+    {
+      "title": "Target 4: deeper cloud agent coverage",
+      "what": "Individual instances would be inventoried and more of the control ladder would be reachable on each provider. The providers, instances and depths are invented.",
+      "edges": [
+        4
+      ]
+    },
+    {
+      "title": "Target 5: EDR and endpoint-management integration",
+      "what": "Device and process context from the customer's existing tools would join the decision. The devices, processes and rules are invented.",
+      "edges": [
+        5
+      ]
+    },
+    {
+      "title": "Target 6: GraphQL-aware authorization",
+      "what": "The operation inside a GraphQL request would be authorized, not only the endpoint it arrives at. The toy reader and its rules are the lab's own.",
+      "edges": [
+        6
+      ]
+    },
+    {
+      "title": "Target 7: voice and image content inspection",
+      "what": "Transcribed speech and text recovered from images or documents would be inspected like typed text. The lab starts from text; no audio or image is processed.",
+      "edges": [
+        7
+      ]
+    }
+  ]
+};
+
+export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, ...MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW];

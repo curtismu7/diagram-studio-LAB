@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_DIAGRAMS, PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, MODEL_GATEWAY_DIAGRAMS, validateDiagram, SAMPLES, sectionOf, tagsOf } from '../src/index.js';
+import { APP_DIAGRAMS, PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, validateDiagram, SAMPLES, sectionOf, tagsOf } from '../src/index.js';
 
 test('the standalone app diagrams are valid diagram-studio/1 data and are in the sample library', () => {
   for (const d of APP_DIAGRAMS) {
@@ -76,4 +76,24 @@ test('the label check fails when one step or one box loses its label (mutation)'
 
 test('the gateway stays on the answer path: no arrow carries an answer from a model or store straight to the app', () => {
   for (const d of MODEL_GATEWAY_DIAGRAMS) for (const e of d.edges) assert.ok(!(e.target === 'app' && !['gw'].includes(e.source)), `${d.id}: ${e.source} -> app`);
+});
+
+test('personal-agents-LAB and q4-targets-LAB each load one diagram by a stable id; each is placed under Lab flows, tagged Privilege, every arrow is in a step and no two boxes share a position', () => {
+  assert.deepEqual([PERSONAL_AGENTS_FLOW.id, Q4_TARGETS_FLOW.id], ['personal-agents', 'q4-targets']);
+  for (const d of [PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW]) {
+    assert.ok(APP_DIAGRAMS.includes(d), `${d.id} is an app diagram`);
+    assert.equal(sectionOf(d.id), 'labs', d.id);
+    assert.ok(tagsOf(SAMPLES.find((s) => s.id === d.id)).includes('pingone-privilege'), `${d.id}: tagged Privilege`);
+    assert.deepEqual([...new Set(d.steps.flatMap((s) => s.edges))].sort((a, b) => a - b), d.edges.map((_, i) => i), `${d.id}: every arrow is walked by a step`);
+    assert.equal(new Set(d.nodes.map((n) => `${n.x},${n.y}`)).size, d.nodes.length, `${d.id}: no two boxes share a position`);
+  }
+});
+
+test('every step of the Q4 targets diagram says these are targets or previews, not shipped (the deck calls them targets, not commitments)', () => {
+  const MARK = /not shipped|preview|target|UNVERIFIED/i;
+  const bad = Q4_TARGETS_FLOW.steps.filter((st) => !MARK.test([st.title, st.what, st.why].filter(Boolean).join(' '))).map((st) => st.title);
+  assert.deepEqual(bad, []);
+  const mutated = structuredClone(Q4_TARGETS_FLOW);
+  mutated.steps[0] = { ...mutated.steps[0], title: 'A step', what: 'The gateway answers.', why: undefined };
+  assert.ok(!MARK.test([mutated.steps[0].title, mutated.steps[0].what].join(' ')), 'the mark check can fail');
 });
