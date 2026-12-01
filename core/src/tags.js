@@ -176,6 +176,9 @@ export const TAG_OVERRIDES = {
   'model-armor-inspector': { add: ['pingone-privilege', 'agent-gateway'] },
   'bedrock-assumed-role': { add: ['pingone-privilege', 'agent-gateway'] },
   'rate-limit-bucket': { add: ['pingone-privilege', 'agent-gateway', 'ai-agent-security'] },
+  // Two labs added 2026-11-30: Personal Agents (endpoint discovery and enforcement) and the Q4 2026 targets (previews, not shipped).
+  'personal-agents': { add: ['pingone-privilege', 'ai-agent-security'] },
+  'q4-targets': { add: ['pingone-privilege', 'agent-gateway', 'authorization-policy'] },
 };
 
 const cache = new WeakMap();

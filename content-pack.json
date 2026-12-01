@@ -355,6 +355,11 @@
       "href": "/?d=personal-agent-target"
     },
     {
+      "id": "personal-agents",
+      "label": "Personal Agents: discover on the endpoint, audit first, enforce by group",
+      "href": "/?d=personal-agents"
+    },
+    {
       "id": "pf-cedar",
       "label": "PingFederate and Cedar",
       "href": "/?d=pf-cedar"
@@ -468,6 +473,11 @@
       "id": "privilegefirstgateway-gateway",
       "label": "Privilege-first gateway",
       "href": "/?d=privilegefirstgateway-gateway"
+    },
+    {
+      "id": "q4-targets",
+      "label": "Seven Q4 2026 targets beside one gateway decision (previews, not shipped)",
+      "href": "/?d=q4-targets"
     },
     {
       "id": "rate-limit-bucket",
