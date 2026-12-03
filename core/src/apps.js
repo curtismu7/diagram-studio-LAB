@@ -1753,29 +1753,29 @@ export const MODEL_FALLBACK_FLOW = {
 export const SEMANTIC_CACHE_FLOW = {
   schema: 'diagram-studio/1', id: 'semantic-cache', title: 'Semantic Cache: a similar prompt reuses an earlier answer',
   lede: 'LLM keys can reuse earlier answers for semantically similar prompts. Each key names its own embedding model and vector Redis and sets match strictness and TTL, and the Usage tab shows Requests, From cache and what was Saved (release notes). The lookup order and the encoder are the lab’s own model: a stand-in, not a real embedding model.',
-  groups: { app: G('Caller', 'dark'), gw: G('Gateway: the LLM key', 'red'), store: G('Per-key services', 'blue'), model: G('Model', 'grey') },
+  groups: { app: G('Caller', 'dark'), gw: G('AI Gateway: the LLM key', 'red'), store: G('Per-key services', 'blue'), model: G('Model', 'grey') },
   nodes: [
     N('app', 'app', 'Your app', ['Sends a prompt with the LLM key'], 0, 170),
-    N('gw', 'gw', 'Gateway', ['Match strictness and TTL are set per key (release notes)'], 400, 170),
+    N('gw', 'gw', 'AI Gateway', ['Match strictness and TTL are set per key (release notes)'], 400, 170),
     N('embed', 'store', 'Embedding model', ['Named per key (release notes)', 'Lab: a stand-in encoder, not a real embedding model'], 800, 0),
     N('vector', 'store', 'Vector Redis', ['Named per key (release notes)', 'Lab model: earlier prompts and answers'], 800, 170),
     N('model', 'model', 'LLM', ['Called only when there is no hit (lab model)'], 800, 340),
-    N('ret', 'gw', 'Gateway returns the answer', ['Back to the app', 'Usage tab: Requests, From cache, Saved (release notes)', 'How Saved is computed: UNVERIFIED'], 1300, 170),
+    N('ret', 'gw', 'AI Gateway returns the answer', ['Back to the app', 'Usage tab: Requests, From cache, Saved (release notes)', 'How Saved is computed: UNVERIFIED'], 1300, 170),
   ],
   edges: [
     E('app', 'gw', '1 prompt'),
     E('gw', 'embed', '2 embed with the key’s embedding model'),
     E('gw', 'vector', '3 search the key’s vector Redis'),
-    E('vector', 'ret', '4a hit above the key’s strictness: cached answer to the gateway'),
+    E('vector', 'ret', '4a hit above the key’s strictness: cached answer to the AI Gateway'),
     DASHED('gw', 'model', '4b miss: call the model'),
-    E('model', 'ret', '5 fresh answer to the gateway, stored with the key’s TTL'),
+    E('model', 'ret', '5 fresh answer to the AI Gateway, stored with the key’s TTL'),
   ],
   steps: [
     { title: 'A prompt arrives', what: 'The app sends a prompt with its LLM key. The embedding model, vector Redis, match strictness and TTL belong to the key (release notes).', edges: [0] },
     { title: 'Embed the prompt', what: 'The prompt is turned into a vector by the embedding model the key names.', why: 'Lab model: a deterministic stand-in encoder, labelled as not a real embedding model, so a run is repeatable.', edges: [1] },
     { title: 'Look in the key’s vector store', what: 'In the lab model the vector is compared with earlier prompts stored in the key’s own vector Redis, so two keys with different settings do not share answers.', why: 'Lab model. UNVERIFIED: whether the cache is scoped by user or only by key, whether AI Guard runs before or after the lookup, and what the product does when the Redis is unavailable.', edges: [2] },
-    { title: 'A close match is a hit', what: 'In the lab model, if the closest earlier prompt is at or above the key’s match strictness, its cached answer goes back through the gateway and the model is not called. The Usage tab counts it under From cache.', why: 'UNVERIFIED: how Saved is computed (tokens or cost).', edges: [3] },
-    { title: 'No match is a miss', what: 'In the lab model the gateway calls the model, the fresh answer is stored with the key’s TTL, and a later similar prompt can reuse it until the TTL passes. The Usage tab counts the request.', edges: [4, 5] },
+    { title: 'A close match is a hit', what: 'In the lab model, if the closest earlier prompt is at or above the key’s match strictness, its cached answer goes back through the AI Gateway and the model is not called. The Usage tab counts it under From cache.', why: 'UNVERIFIED: how Saved is computed (tokens or cost).', edges: [3] },
+    { title: 'No match is a miss', what: 'In the lab model the AI Gateway calls the model, the fresh answer is stored with the key’s TTL, and a later similar prompt can reuse it until the TTL passes. The Usage tab counts the request.', edges: [4, 5] },
   ],
 };
 
