@@ -66,7 +66,8 @@ html { font-size: var(--fs, 16px); }
 :root[data-present="1"] .box-sub { font-size: 0.9rem; }
 :root[data-present="1"] .edge-label { font-size: 14px; }
 :root[data-present="1"] .caption { font-size: 1.15rem; }
-.now { border: 1px solid var(--status-info); border-radius: 8px; background: var(--surface); padding: 0.5rem 1rem; margin: 0.5rem 0; }
+/* The shared sheet also has a .now (a one-line flex strip at small size); this panel is a block of headings and text. */
+.now { display: block; font-size: inherit; border: 1px solid var(--status-info); border-radius: 8px; background: var(--surface); padding: 0.5rem 1rem; margin: 0.5rem 0; }
 .now h3 { margin: 0.25rem 0; font-size: 1.3em; } .now p { margin: 0.25rem 0; }
 
 .links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4rem; margin-top: 0.4rem; }
