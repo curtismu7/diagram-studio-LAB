@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SAMPLES, validateDiagram, autoLayout, history as H, TEMPLATES, newDiagram, slugify, LIMITS, isSequence, SEQ, LARGE_HTML_BYTES } from '../src/index.js';
 
+import { AGENT_SESSION_GUARD_FLOW } from '../src/apps.js';
+
 const clone = (x) => structuredClone(x);
 
 // ---- history -----------------------------------------------------------------------------------------------------------
@@ -197,6 +199,15 @@ test('toHtml: one frame per arrow plus the overview, two scripts, unique ids, no
     assert.ok(html.length < (isSequence(d) ? LARGE_HTML_BYTES : 1_000_000), `${d.id}: ${html.length} bytes`); // a sequence bakes one tall picture per message, so it gets the same ceiling the app warns at
     assert.equal(toHtml(d), html, `${d.id}: deterministic`);
   }
+});
+
+test('the registered agent-session-guard sample exports valid inert JSON', () => {
+  const text = `${JSON.stringify(AGENT_SESSION_GUARD_FLOW, null, 2)}\n`;
+  const flow = JSON.parse(text);
+  assert.deepEqual(validateDiagram(flow), []);
+  assert.equal(text, `${JSON.stringify(flow, null, 2)}\n`);
+  assert.equal(flow.id, 'agent-session-guard-flow');
+  assert.equal(flow.schema, 'diagram-studio/1');
 });
 
 test('toHtml: hostile text cannot break out of the page, the JSON block or an attribute', async () => {
