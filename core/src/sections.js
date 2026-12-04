@@ -54,7 +54,7 @@ const ROUTE_OF = {
   'ciba-approval-sequence': '/ciba-approval-sequence', 'pf-cedar': '/privilege-ai-policies', 'identity-for-ai': '/architecture/token-flow',
 };
 const BASIC_IDS = new Set(['auth-code-pkce', 'token-exchange', 'mcp-step-up', 'delegation-chain']);
-const LAB_IDS = new Set(['idjagrunner-flow', 'p1az-inspector-flow', 'mock-authorize-flow', 'agent-door-flow', 'cedar-act-sub-flow', 'cedar-in-privilege-flow', 'personal-agents', 'q4-targets']);
+const LAB_IDS = new Set(['idjagrunner-flow', 'p1az-inspector-flow', 'mock-authorize-flow', 'agent-door-flow', 'cedar-act-sub-flow', 'cedar-in-privilege-flow', 'agent-session-guard-flow', 'personal-agents', 'q4-targets']);
 
 /**
  * The section id a diagram belongs to. `routes` is a map diagram id -> route for diagrams converted since (it wins over the built-in one).
