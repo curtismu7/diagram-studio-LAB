@@ -222,6 +222,11 @@ try {
   check(!(await T('save').isVisible()) && !(await T('edit-toggle').isVisible()), 'presenting hides edit and file controls');
   await page.keyboard.press('ArrowRight');
   check(/Arrow 1 of 6/.test(await T('stepcount').innerText()) && (await T('now').innerText()).includes('1. Start'), 'Right arrow starts at arrow 1 and shows its step in the big panel');
+  const panel = await T('now').evaluate((el) => {
+    const h = el.querySelector('h3').getBoundingClientRect(); const p = el.querySelector(':scope > p').getBoundingClientRect();
+    return { stacked: p.top >= h.bottom, size: getComputedStyle(el).fontSize, body: getComputedStyle(el.parentElement).fontSize };
+  });
+  check(panel.stacked && panel.size === panel.body, `the step panel stacks its heading over its text at the page's text size (stacked ${panel.stacked}, ${panel.size} in ${panel.body})`);
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft');
   check(/Arrow 2 of 6/.test(await T('stepcount').innerText()), 'Right, Right, Left lands on arrow 2');
   await page.keyboard.press(' ');
