@@ -321,7 +321,7 @@
     },
     {
       "id": "model-armor-inspector",
-      "label": "External inspector in AI Guard: enforcing or advisory",
+      "label": "AI Guard provider: enforcing or advisory",
       "href": "/?d=model-armor-inspector"
     },
     {

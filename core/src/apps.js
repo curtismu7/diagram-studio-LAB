@@ -1780,13 +1780,13 @@ export const SEMANTIC_CACHE_FLOW = {
 };
 
 export const MODEL_ARMOR_INSPECTOR_FLOW = {
-  schema: 'diagram-studio/1', id: 'model-armor-inspector', title: 'External inspector in AI Guard: enforcing or advisory',
-  lede: 'In addition to the self-hosted ML sidecar, a key’s external guardrail can be GCP Model Armor, Azure AI Content Safety or Amazon Bedrock Guardrails: one inspector per key, with an authority cap that can hold it advisory while it is evaluated on live traffic (release notes). The lab’s inspectors are stubs with no claim about detection quality; what happens on a finding is the lab’s own model.',
-  groups: { app: G('Caller', 'dark'), gw: G('Gateway: AI Guard', 'red'), insp: G('The key’s one external inspector', 'blue'), out: G('Outcome (lab model)', 'grey') },
+  schema: 'diagram-studio/1', id: 'model-armor-inspector', title: 'AI Guard provider: enforcing or advisory',
+  lede: 'In addition to the self-hosted ML sidecar, a key’s external guardrail can be GCP Model Armor, Azure AI Content Safety or Amazon Bedrock Guardrails: one AI Guard provider per key, with an authority cap that can hold it advisory while it is evaluated on live traffic (release notes). The lab’s AI Guard providers are stubs with no claim about detection quality; what happens on a finding is the lab’s own model.',
+  groups: { app: G('Caller', 'dark'), gw: G('Gateway: AI Guard', 'red'), insp: G('The key’s one AI Guard provider', 'blue'), out: G('Outcome (lab model)', 'grey') },
   nodes: [
     N('app', 'app', 'Your app', ['Sends a request with the LLM key'], 0, 170),
-    N('gw', 'gw', 'Gateway: AI Guard', ['One external inspector per key (release notes)', 'Authority cap: enforcing or advisory'], 400, 170),
-    N('inspector', 'insp', 'External inspector', ['GCP Model Armor, Azure AI Content Safety or Amazon Bedrock Guardrails (release notes)', 'Lab: a stub, not the real service'], 800, 170),
+    N('gw', 'gw', 'Gateway: AI Guard', ['One AI Guard provider per key (release notes)', 'Authority cap: enforcing or advisory'], 400, 170),
+    N('inspector', 'insp', 'AI Guard provider', ['GCP Model Armor, Azure AI Content Safety or Amazon Bedrock Guardrails (release notes)', 'Lab: a stub, not the real service'], 800, 170),
     N('refusal', 'out', 'Refusal (enforcing)', ['The gateway’s own refusal: lab model', 'Wording: lab model'], 1200, 0),
     N('pass', 'out', 'Call goes through', ['Clean, or a finding held advisory (lab model)', 'The model or tool is reached'], 1200, 340),
   ],
@@ -1797,10 +1797,10 @@ export const MODEL_ARMOR_INSPECTOR_FLOW = {
     E('inspector', 'pass', '3b clean, or advisory: log any finding, pass'),
   ],
   steps: [
-    { title: 'A request reaches AI Guard', what: 'The request arrives at the gateway with the LLM key. The key has one external inspector (release notes).', edges: [0] },
-    { title: 'Ask the inspector', what: 'The gateway sends the content to the key’s inspector. In the lab model, selecting another inspector replaces the first, as only one is allowed per key.', why: 'UNVERIFIED (lab model): which filters each inspector offers, how findings are reported, what the gateway does when the inspector is unreachable (fail open or fail closed), and the timeout value.', edges: [1] },
-    { title: 'Enforcing: the gateway blocks', what: 'In the lab model, while the inspector is enforcing, a finding stops the call and the caller gets the gateway’s own refusal.', why: 'Lab model: a malformed answer from the inspector is treated as a named error, not a pass.', edges: [2] },
-    { title: 'Advisory: log and pass', what: 'The authority cap can hold the inspector advisory while it is evaluated on live traffic (release notes). In the lab model the same finding is then logged and the call goes through, and switching back to enforcing blocks again.', why: 'Release notes: the authority cap can hold the inspector advisory. Logging the finding and passing the call is lab model.', edges: [3] },
+    { title: 'A request reaches AI Guard', what: 'The request arrives at the gateway with the LLM key. The key has one AI Guard provider (release notes).', edges: [0] },
+    { title: 'Ask the AI Guard provider', what: 'The gateway sends the content to the key’s AI Guard provider. In the lab model, selecting another provider replaces the first, as only one is allowed per key.', why: 'UNVERIFIED (lab model): which filters each provider offers, how findings are reported, what the gateway does when the provider is unreachable (fail open or fail closed), and the timeout value.', edges: [1] },
+    { title: 'Enforcing: the gateway blocks', what: 'In the lab model, while the AI Guard provider is enforcing, a finding stops the call and the caller gets the gateway’s own refusal.', why: 'Lab model: a malformed answer from the provider is treated as a named error, not a pass.', edges: [2] },
+    { title: 'Advisory: log and pass', what: 'The authority cap can hold the AI Guard provider advisory while it is evaluated on live traffic (release notes). In the lab model the same finding is then logged and the call goes through, and switching back to enforcing blocks again.', why: 'Release notes: the authority cap can hold the AI Guard provider advisory. Logging the finding and passing the call is lab model.', edges: [3] },
   ],
 };
 
