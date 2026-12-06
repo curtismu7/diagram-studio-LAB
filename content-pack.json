@@ -90,6 +90,11 @@
       "href": "/?d=agent-onboarding-react-flow"
     },
     {
+      "id": "recognize-face-approval-flow",
+      "label": "A face approval bound to one held call",
+      "href": "/?d=recognize-face-approval-flow"
+    },
+    {
       "id": "ai-policies",
       "label": "AI Policies demo: where a tool call is decided",
       "href": "/?d=ai-policies"
