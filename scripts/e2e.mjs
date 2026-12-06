@@ -254,6 +254,30 @@ try {
   await page.keyboard.press('Escape'); await page.reload(); await T('edit-toggle').waitFor();
   check(!(await T('now').count()), 'after Esc a reload stays out of presenter mode');
 
+  // Two-button scroll: holding both mouse buttons over the canvas hands the page its scroll back (cursor changes, wheel
+  // zoom is suspended); the CIBA sequence page is tall, so there is room to scroll.
+  await page.goto(`${base}/?d=ciba-approval-sequence`); await T('seq-board').waitFor();
+  check(await page.evaluate(() => document.scrollingElement.scrollHeight - window.innerHeight > 100), 'the page has room to scroll');
+  await page.evaluate(() => window.scrollTo(0, 400)); await sleep(150);
+  const pageY = () => page.evaluate(() => window.scrollY);
+  const xform = () => page.evaluate(() => document.querySelector('.react-flow__viewport').style.transform);
+  const tbc = await T('canvas').boundingBox();
+  await page.mouse.move(tbc.x + tbc.width / 2, tbc.y + tbc.height / 2);
+  const wheel0 = await xform();
+  await page.mouse.wheel(0, -240); await sleep(250);
+  check((await pageY()) === 400 && (await xform()) !== wheel0, 'a wheel over the canvas pans the diagram and leaves the page alone');
+  await page.mouse.down({ button: 'left' }); await page.mouse.down({ button: 'right' });
+  check(await page.evaluate(() => document.querySelector('[data-testid=canvas]').classList.contains('canvas--grabbing')), 'holding both buttons sets the grabbing cursor');
+  const wheel1 = await xform();
+  await page.mouse.wheel(0, -240); await sleep(250);
+  check(await pageY() < 400, `with both buttons held, the wheel scrolls the page (400 -> ${await pageY()})`);
+  check((await xform()) === wheel1, 'and the diagram does not pan while the page scrolls');
+  await page.mouse.up({ button: 'right' }); await page.mouse.up({ button: 'left' });
+  check(await page.evaluate(() => !document.querySelector('[data-testid=canvas]').classList.contains('canvas--grabbing')), 'releasing the buttons hands the wheel back to the diagram');
+  const panned = await xform();
+  await page.mouse.wheel(0, 240); await sleep(250);
+  check((await xform()) !== panned && (await pageY()) < 400, 'and the diagram pans again afterwards without moving the page');
+
   // Step-to-story links: open a story step from a step card.
   await page.goto(`${base}/?d=auth-code-pkce`); await T('step-1-links').waitFor();
   await T('step-1-links').locator('summary').click();
