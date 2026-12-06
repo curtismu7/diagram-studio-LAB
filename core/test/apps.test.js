@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_DIAGRAMS, PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, validateDiagram, SAMPLES, sectionOf, tagsOf } from '../src/index.js';
+import { APP_DIAGRAMS, PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, RECOGNIZE_FACE_APPROVAL_FLOW, MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, validateDiagram, SAMPLES, sectionOf, tagsOf } from '../src/index.js';
 
 test('the standalone app diagrams are valid diagram-studio/1 data and are in the sample library', () => {
   for (const d of APP_DIAGRAMS) {
@@ -40,6 +40,23 @@ test('Cedar in Privilege Lab registers one diagram under cedar-in-privilege-flow
   assert.deepEqual(CEDAR_IN_PRIVILEGE_FLOW.nodes.map((n) => n.id), ['agent', 'door', 'cedar', 'tool', 'human', 'refused']);
   assert.deepEqual(CEDAR_IN_PRIVILEGE_FLOW.edges.map((e) => `${e.source}>${e.target}`), ['agent>door', 'door>cedar', 'cedar>tool', 'cedar>human', 'cedar>refused', 'human>cedar']);
   assert.deepEqual(CEDAR_IN_PRIVILEGE_FLOW.steps.flatMap((s) => s.edges), [0, 1, 2, 3, 4, 5]);
+});
+
+test('recognize-LAB registers its face approval of one held call under one stable id', () => {
+  const d = RECOGNIZE_FACE_APPROVAL_FLOW;
+  assert.equal(d.id, 'recognize-face-approval-flow');
+  assert.ok(APP_DIAGRAMS.includes(d));
+  assert.deepEqual(validateDiagram(d), []);
+  assert.equal(sectionOf(d.id), 'labs');
+  assert.deepEqual(d.nodes.map((n) => n.id), ['person', 'agent', 'lab', 'recognize', 'tool']);
+  assert.deepEqual([...new Set(d.steps.flatMap((s) => s.edges))].sort((a, b) => a - b), d.edges.map((_, i) => i), 'every arrow is in a step');
+  assert.equal(d.edges.at(-1).target, 'tool', 'the tool is reached last, after the check');
+  assert.equal(new Set(d.nodes.map((n) => `${n.x},${n.y}`)).size, d.nodes.length);
+  const text = JSON.stringify(d);
+  assert.match(text, /not an LLM/i);
+  assert.match(text, /stands in for the gateway/);
+  assert.match(text, /mock-issued/);
+  assert.match(text, /once/);
 });
 
 test('the five model-gateway labs each load one diagram by a stable id, every arrow is in a step, and each is placed and tagged', () => {

@@ -485,6 +485,11 @@
       "href": "/?d=rate-limit-bucket"
     },
     {
+      "id": "recognize-face-approval-flow",
+      "label": "A face approval bound to one held call",
+      "href": "/?d=recognize-face-approval-flow"
+    },
+    {
       "id": "resource-server-placement",
       "label": "Where the resource-server check sits",
       "href": "/?d=resource-server-placement"

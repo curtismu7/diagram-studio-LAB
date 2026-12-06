@@ -2304,4 +2304,42 @@ export const Q4_TARGETS_FLOW = {
   ]
 };
 
-export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, ...MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW];
+// recognize-LAB: a held agent call runs only after a face approval bound to that call. The lab's server stands in for the gateway.
+export const RECOGNIZE_FACE_APPROVAL_FLOW = {
+  schema: 'diagram-studio/1',
+  id: 'recognize-face-approval-flow',
+  title: 'A face approval bound to one held call',
+  lede: 'A scripted agent asks for a risky call. The lab holds it, issues a transaction for that call, and a PingOne Recognize face check signs it. The lab’s server checks the signed result against the held call before the tool runs, once. In Mock every part is simulated; in Real the sign-in and the face check are PingOne.',
+  groups: {
+    person: G('Signed-in person', 'blue'),
+    agent: G('Scripted agent (not an LLM)', 'amber'),
+    lab: G('This lab’s server (stands in for the gateway)', 'dark'),
+    recognize: G('PingOne Recognize', 'red'),
+    tool: G('Mock tool', 'green'),
+  },
+  nodes: [
+    N('person', 'person', 'Person', ['Signs in first (PingOne pi.flow in Real)', 'Approves with their face'], 0, 180),
+    N('agent', 'agent', 'Scripted agent', ['Plans known prompts; never calls an LLM', 'Asks for a refund, transfer or email change'], 380, 0),
+    N('lab', 'lab', 'Lab gateway check', ['Holds risky calls under the lab’s rules', 'Issues the transaction; checks the signed result'], 760, 180),
+    N('recognize', 'recognize', 'Face check', ['Signs the transaction it was given', 'Mock: two buttons and a mock-issued key'], 380, 360),
+    N('tool', 'tool', 'Mock tool', ['Runs only after the check passes', 'Runs once per approval'], 1140, 180),
+  ],
+  edges: [
+    E('person', 'agent', '1 ask for a $480 refund'),
+    E('agent', 'lab', '2 tools/call: issue_refund'),
+    { ...E('lab', 'person', '3 held: needs a face approval'), dashed: true },
+    E('lab', 'recognize', '4 transaction for this hold: call, person, agent, nonce'),
+    E('person', 'recognize', '5 face check'),
+    E('recognize', 'lab', '6 signed result (JWT)'),
+    E('lab', 'tool', '7 check passed: run the call once'),
+  ],
+  steps: [
+    { title: 'The agent asks for a risky call', what: 'The signed-in person asks for a $480 refund. The scripted agent sends issue_refund to the lab’s gateway check. No LLM is called.', edges: [0, 1] },
+    { title: 'The call is held', what: 'The lab’s rules hold refunds over $200, every miles transfer and every contact email change. Nothing runs until the person approves, denies or five minutes pass.', edges: [2] },
+    { title: 'The lab issues a transaction for this hold', what: 'The server builds the exact text to sign from the held call: tool, the risky details, the person, the agent, a time and a one-use nonce. The browser never supplies it.', edges: [3] },
+    { title: 'The face check signs it', what: 'PingOne Recognize checks the face and signs the transaction it was given. In Mock two buttons stand in for the camera and a key the lab makes signs it, labelled mock-issued.', edges: [4, 5] },
+    { title: 'The check, then one run', what: 'The server checks the signature, the key, the person, the transaction, the nonce, the call details and the time. Only then does the tool run, once. A changed amount, another agent, another face or a replay is refused and the call stays held.', edges: [6] },
+  ],
+};
+
+export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, ...MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, RECOGNIZE_FACE_APPROVAL_FLOW];
