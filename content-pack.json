@@ -90,11 +90,6 @@
       "href": "/?d=agent-onboarding-react-flow"
     },
     {
-      "id": "recognize-face-approval-flow",
-      "label": "A face approval bound to one held call",
-      "href": "/?d=recognize-face-approval-flow"
-    },
-    {
       "id": "ai-policies",
       "label": "AI Policies demo: where a tool call is decided",
       "href": "/?d=ai-policies"
@@ -488,6 +483,11 @@
       "id": "rate-limit-bucket",
       "label": "Rate limits: a refilling bucket, in-flight cap and shared limit",
       "href": "/?d=rate-limit-bucket"
+    },
+    {
+      "id": "recognize-face-approval-flow",
+      "label": "A face approval bound to one held call",
+      "href": "/?d=recognize-face-approval-flow"
     },
     {
       "id": "resource-server-placement",
