@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Background, BaseEdge, Controls, getBezierPath, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, ViewportPortal, useReactFlow, useStore } from "@xyflow/react";
 import { boxPassport } from "@diagram-studio/core";
 import { handlePoint, placeLabels } from "./labelPlacement.js";
+import { useTwoButtonScroll } from "./useTwoButtonScroll.js";
 import Passport, { PassportActions } from "./Passport.jsx";
 import SequenceCanvas from "./SequenceCanvas.jsx";
 
@@ -73,7 +74,7 @@ export function toFlow(d, step, selectedEdge, selectedNode = null) {
 const boxesOf = (s) => [...s.nodeLookup.values()].map((n) => ({ id: n.id, x: n.internals.positionAbsolute.x, y: n.internals.positionAbsolute.y, w: n.measured?.width ?? 176, h: n.measured?.height ?? 56 }));
 const sameBoxes = (a, b) => a.length === b.length && a.every((n, i) => n.id === b[i].id && n.x === b[i].x && n.y === b[i].y && n.w === b[i].w && n.h === b[i].h);
 
-function Inner({ diagram, step, editing, onMove, onConnect, onSelect, selectedEdge, selectedNode = null, fitKey, present = false }) {
+function Inner({ diagram, step, editing, onMove, onConnect, onSelect, selectedEdge, selectedNode = null, fitKey, present = false, twoButton = false }) {
   const { nodes, edges } = useMemo(() => toFlow(diagram, step, selectedEdge, selectedNode), [diagram, step, selectedEdge, selectedNode]);
   const rf = useReactFlow();
   useEffect(() => { const t = setTimeout(() => rf.fitView({ padding: 0.15 }), 30); return () => clearTimeout(t); }, [fitKey, nodes.length, rf]);
@@ -131,6 +132,7 @@ function Inner({ diagram, step, editing, onMove, onConnect, onSelect, selectedEd
       onConnect={(c) => editing && onConnect(c.source, c.target)}
       onNodeClick={(_, n) => onSelect(!editing && selectedNode === n.id ? {} : { node: n.id })} onEdgeClick={(_, e) => onSelect({ edge: e.data.index })} onPaneClick={() => onSelect({})}
       fitView proOptions={{ hideAttribution: true }} minZoom={0.2}
+      className={twoButton ? "nowheel" : undefined}
     >
       <Background />
       <Controls showInteractive={false} />
@@ -149,7 +151,14 @@ function Inner({ diagram, step, editing, onMove, onConnect, onSelect, selectedEd
   );
 }
 
+// The canvas root: hold both mouse buttons to scroll the page (the cursor shows it), and pass the flag to the flow
+// canvas, which suspends React Flow's wheel zoom while it is held.
+function TwoButtonCanvas({ twoButton, ...props }) {
+  return <div className={`canvas${twoButton ? " canvas--grabbing" : ""}`} data-testid="canvas" role="group" aria-label="Diagram canvas. Drag boxes to move them. Hold both mouse buttons and scroll to move the page."><ReactFlowProvider><Inner {...props} twoButton={twoButton} /></ReactFlowProvider></div>;
+}
+
 export default function Canvas(props) {
-  if (props.diagram?.layout === "sequence") return <SequenceCanvas {...props} />;
-  return <div className="canvas" data-testid="canvas" role="group" aria-label="Diagram canvas. Drag boxes to move them."><ReactFlowProvider><Inner {...props} /></ReactFlowProvider></div>;
+  const twoButton = useTwoButtonScroll(); // before the layout branch: the hook count cannot depend on the layout
+  if (props.diagram?.layout === "sequence") return <SequenceCanvas {...props} twoButton={twoButton} />;
+  return <TwoButtonCanvas {...props} twoButton={twoButton} />;
 }

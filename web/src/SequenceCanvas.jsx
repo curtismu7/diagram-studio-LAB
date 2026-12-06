@@ -103,7 +103,7 @@ export function seqToFlow(d, { step = -1, selectedEdge = null, selectedNode = nu
   return { nodes: [board, ...actors], edges: [], layout: L };
 }
 
-function Inner({ diagram, step, onMove, onSelect, selectedEdge, selectedNode = null, fitKey }) {
+function Inner({ diagram, step, onMove, onSelect, selectedEdge, selectedNode = null, fitKey, twoButton = false }) {
   const rf = useReactFlow();
   const viewW = useStore((s) => s.width);
   const { nodes, layout: L } = useMemo(() => seqToFlow(diagram, { step, selectedEdge, selectedNode, onSelect }), [diagram, step, selectedEdge, selectedNode, onSelect]);
@@ -119,16 +119,17 @@ function Inner({ diagram, step, onMove, onSelect, selectedEdge, selectedNode = n
       nodesDraggable nodesConnectable={false} elementsSelectable
       onNodeClick={(_, n) => { if (n.type === "actor") onSelect({ node: n.id }); }} onPaneClick={() => onSelect({})}
       autoPanOnNodeDrag={false} panOnScroll zoomOnScroll={false} zoomActivationKeyCode={["Meta", "Control"]} defaultViewport={{ x: 20 * fitZoom, y: 12, zoom: fitZoom }} proOptions={{ hideAttribution: true }} minZoom={0.15} maxZoom={2}
+      className={twoButton ? "nowheel" : undefined}
     >
       <Controls showInteractive={false} />
     </ReactFlow>
   );
 }
 
-export default function SequenceCanvas(props) {
+export default function SequenceCanvas({ twoButton = false, ...props }) {
   return (
-    <div className="canvas canvas--seq" data-testid="canvas" role="group" aria-label="Sequence diagram. Click a message or a lifeline for details. Drag a lifeline box sideways to move it.">
-      <ReactFlowProvider><Inner {...props} /></ReactFlowProvider>
+    <div className={`canvas canvas--seq${twoButton ? " canvas--grabbing" : ""}`} data-testid="canvas" role="group" aria-label="Sequence diagram. Click a message or a lifeline for details. Drag a lifeline box sideways to move it.">
+      <ReactFlowProvider><Inner {...props} twoButton={twoButton} /></ReactFlowProvider>
     </div>
   );
 }

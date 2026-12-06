@@ -13,6 +13,8 @@ html { font-size: var(--fs, 16px); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.6rem 0; }
 .caption { min-height: 1.6em; margin: 0.25rem 0; font-weight: 600; }
 .canvas { height: 28rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+/* Hold both mouse buttons to hand scrolling back to the page (useTwoButtonScroll): the cursor says so. */
+.canvas--grabbing, .canvas--grabbing * { cursor: grabbing !important; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; margin: 0.5rem 0; font-size: 0.9rem; }
 .sw { display: inline-block; border: 1px solid var(--border); width: 0.9rem; height: 0.9rem; margin-right: 0.4rem; border-radius: 3px; vertical-align: -2px; }
 .sw--red, .box--red { --c: var(--box-red); } .sw--dark, .box--dark { --c: var(--box-dark); } .sw--grey, .box--grey { --c: var(--box-grey); }
