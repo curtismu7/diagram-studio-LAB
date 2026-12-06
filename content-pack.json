@@ -90,6 +90,11 @@
       "href": "/?d=agent-onboarding-react-flow"
     },
     {
+      "id": "agent-session-guard-flow",
+      "label": "A call decided alone or with what happened earlier",
+      "href": "/?d=agent-session-guard-flow"
+    },
+    {
       "id": "ai-policies",
       "label": "AI Policies demo: where a tool call is decided",
       "href": "/?d=ai-policies"

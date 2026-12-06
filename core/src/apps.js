@@ -2342,4 +2342,39 @@ export const RECOGNIZE_FACE_APPROVAL_FLOW = {
   ],
 };
 
-export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, ...MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, RECOGNIZE_FACE_APPROVAL_FLOW];
+// agent-session-guard-LAB: the agent is scripted, not an LLM. Only the lab-illustrated session evaluator reads earlier allowed calls.
+export const AGENT_SESSION_GUARD_FLOW = {
+  schema: 'diagram-studio/1',
+  id: 'agent-session-guard-flow',
+  title: 'A call decided alone or with what happened earlier',
+  lede: 'A scripted agent sends the same mock MCP calls through the lab’s per-call or session evaluator. Per-call matches today’s Privilege behaviour; session context is lab-illustrated, UNVERIFIED for Privilege. A separate check enumerates the lab’s small finite model and shows a counterexample.',
+  groups: {
+    agent: G('Scripted agent (not an LLM)', 'amber'),
+    lab: G('This lab', 'dark'),
+    tool: G('Mock MCP server', 'green'),
+    check: G('Lab finite-model check', 'blue'),
+  },
+  nodes: [
+    N('agent', 'agent', 'Scripted agent', ['Plans known prompts; never calls an LLM', 'The switch picks per call or with session context'], 0, 180),
+    N('per_call', 'lab', 'Per-call evaluator', ['One call, no earlier-call facts', 'Today’s Privilege behaviour'], 380, 0),
+    N('session', 'lab', 'Session evaluator', ['Lab-illustrated, UNVERIFIED for Privilege', 'Reads facts from earlier allowed calls only'], 380, 340),
+    N('mock', 'tool', 'Mock MCP server', ['Only allowed calls reach a tool', 'All calls and answers are simulated'], 760, 160),
+    N('policy_check', 'check', 'Policy-set check', ['Checks every request in this lab’s finite model', 'Shows a replayable counterexample; not Cedar or formal verification'], 1140, 340),
+  ],
+  edges: [
+    E('agent', 'per_call', '1 per-call tools/call'),
+    E('agent', 'session', '1 with-session tools/call'),
+    E('per_call', 'mock', '2 allowed: forward this call'),
+    E('session', 'mock', '2 allowed or approved: forward'),
+    { ...E('mock', 'session', '3 allowed calls become session facts'), dashed: true },
+    { ...E('policy_check', 'agent', '4 replay a counterexample'), dashed: true },
+  ],
+  steps: [
+    { title: 'The scripted agent chooses an evaluator', what: 'The agent plans known prompts and sends a call to the lab’s per-call evaluator, or to its session evaluator when With session context is selected. No LLM is called.', edges: [0, 1] },
+    { title: 'The per-call evaluator decides one call', what: 'It decides from the current call and no earlier-call facts. An allowed call reaches the mock MCP server; this is the path whose per-call verdict is measured in Real.', edges: [2] },
+    { title: 'The session evaluator uses earlier allowed calls', what: 'It checks the current call with facts such as PII read, identity verified and refund total. Those facts come only from calls already allowed in this session. The decision is lab-illustrated, UNVERIFIED for Privilege.', edges: [3, 4] },
+    { title: 'The policy check finds a counterexample', what: 'The lab enumerates every request in its small finite model and checks the rule set for conflicts, gaps and violated properties. Replaying a counterexample opens a new chat with the call history that breaks the property. This is not Cedar, SMT or formal automated reasoning.', edges: [5] },
+  ],
+};
+
+export const APP_DIAGRAMS = [P1AZ_INSPECTOR_FLOW, MOCK_AUTHORIZE_FLOW, AGENT_DOOR_FLOW, ...PINGFEDERATE_LAB_DIAGRAMS, CEDAR_ACT_SUB_FLOW, CEDAR_IN_PRIVILEGE_FLOW, AGENT_SESSION_GUARD_FLOW, ...MODEL_GATEWAY_DIAGRAMS, PERSONAL_AGENTS_FLOW, Q4_TARGETS_FLOW, RECOGNIZE_FACE_APPROVAL_FLOW];
